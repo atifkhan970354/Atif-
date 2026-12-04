@@ -1,0 +1,68 @@
+{
+  "profile": {
+    "name": "ATIF KHAN",
+    "age": "19",
+    "country": "India",
+    "city": "Adilabad",
+    "language": "English",
+    "tagline": "Roleplay Enthusiast \u00b7 Gaming Community",
+    "bio": "A roleplay enthusiast with experience in gaming communities and administration. Focused on responsible leadership, community standards and creating positive multiplayer experiences."
+  },
+  "appearance": {
+    "logoText": "ATIF KHAN",
+    "heroTitle": "ATIF KHAN",
+    "heroSubtitle": "ROLEPLAY ENTHUSIAST \u00b7 GAMING COMMUNITY",
+    "background": "/assets/hero.jpg",
+    "avatar": "/assets/avatar.png",
+    "accent": "#f3263d"
+  },
+  "socials": [
+    {
+      "platform": "Discord",
+      "handle": "atifkhan228302",
+      "url": "",
+      "enabled": true
+    },
+    {
+      "platform": "YouTube",
+      "handle": "@moxygamerzz",
+      "url": "https://youtube.com/@moxygamerzz?si=GON1-j9rHm2LRNKY",
+      "enabled": true
+    }
+  ],
+  "experience": [
+    {
+      "game": "LIVE RUSSIA",
+      "server": "Babylon",
+      "role": "Administrator \u00b7 Level 3 \u2192 Senior Administrator \u00b7 Level 4",
+      "details": "Also served as Curator of Rhythm Television (RTV)."
+    },
+    {
+      "game": "Grand RP",
+      "server": "Server 4",
+      "role": "Administrator \u00b7 Level 2",
+      "details": "Administrator experience."
+    },
+    {
+      "game": "Grand RP",
+      "server": "Server 6",
+      "role": "Administrator \u00b7 Level 2",
+      "details": "Administrator experience."
+    },
+    {
+      "game": "Grand RP",
+      "server": "Server 9",
+      "role": "Administrator \u00b7 Level 2",
+      "details": "Administrator experience."
+    }
+  ],
+  "sections": {
+    "home": true,
+    "about": true,
+    "experience": true,
+    "portfolio": true,
+    "gallery": true,
+    "contact": true
+  },
+  "gallery": []
+}
