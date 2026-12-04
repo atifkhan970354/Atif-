@@ -1,0 +1,22 @@
+const express=require("express"),session=require("express-session"),multer=require("multer"),helmet=require("helmet"),rateLimit=require("express-rate-limit"),fs=require("fs"),path=require("path"),crypto=require("crypto");
+const app=express(),ROOT=__dirname,FILE=path.join(ROOT,"data/site.json"),UPLOAD=path.join(ROOT,"uploads");
+const PASS=process.env.ADMIN_PASSWORD,SECRET=process.env.SESSION_SECRET,PORT=process.env.PORT||3000;
+if(!PASS||PASS.length<12||!SECRET||SECRET.length<32){console.error("Set ADMIN_PASSWORD (12+ chars) and SESSION_SECRET (32+ chars).");process.exit(1)}
+app.disable("x-powered-by");app.use(helmet({contentSecurityPolicy:false}));app.use(express.json({limit:"1mb"}));
+app.use(session({name:"atif_admin",secret:SECRET,resave:false,saveUninitialized:false,cookie:{httpOnly:true,sameSite:"strict",secure:process.env.NODE_ENV==="production",maxAge:7200000}}));
+const read=()=>JSON.parse(fs.readFileSync(FILE,"utf8")),write=d=>{let t=FILE+".tmp";fs.writeFileSync(t,JSON.stringify(d,null,2));fs.renameSync(t,FILE)};
+const auth=(q,s,n)=>q.session?.admin?n():s.status(401).json({error:"Admin login required."});
+const store=multer.diskStorage({destination:UPLOAD,filename:(q,f,cb)=>cb(null,crypto.randomUUID()+path.extname(f.originalname).toLowerCase())});
+const ok=new Set([".jpg",".jpeg",".png",".webp",".gif",".mp4",".webm"]);
+const up=multer({storage:store,limits:{fileSize:60*1024*1024},fileFilter:(q,f,cb)=>ok.has(path.extname(f.originalname).toLowerCase())?cb(null,true):cb(new Error("Allowed: JPG, PNG, WEBP, GIF, MP4, WEBM."))});
+app.use("/uploads",express.static(UPLOAD));app.use(express.static(path.join(ROOT,"public")));
+app.get("/api/site",(q,s)=>s.json(read()));
+app.get("/api/admin/status",(q,s)=>s.json({authenticated:!!q.session?.admin}));
+app.post("/api/admin/login",rateLimit({windowMs:900000,limit:8}), (q,s)=>{let a=Buffer.from(String(q.body.password||"")),b=Buffer.from(PASS);if(a.length!==b.length||!crypto.timingSafeEqual(a,b))return s.status(401).json({error:"Incorrect password."});q.session.regenerate(e=>{if(e)return s.status(500).json({error:"Session error."});q.session.admin=true;s.json({ok:true})})});
+app.post("/api/admin/logout",auth,(q,s)=>q.session.destroy(()=>s.json({ok:true})));
+app.put("/api/admin/site",auth,(q,s)=>{let d=read();for(let k of ["profile","appearance","socials","experience","sections"])if(q.body[k]!==undefined)d[k]=q.body[k];write(d);s.json({ok:true})});
+app.post("/api/admin/gallery",auth,up.single("file"),(q,s)=>{if(!q.file)return s.status(400).json({error:"Choose a file."});let title=String(q.body.title||"").trim().slice(0,120);if(!title){fs.unlinkSync(q.file.path);return s.status(400).json({error:"Title required."})}let d=read(),item={id:crypto.randomUUID(),title,url:"/uploads/"+q.file.filename,type:q.file.mimetype.startsWith("video/")?"video":"image",uploadedAt:new Date().toISOString()};d.gallery.unshift(item);write(d);s.json({ok:true,item})});
+app.delete("/api/admin/gallery/:id",auth,(q,s)=>{let d=read(),item=d.gallery.find(x=>x.id===q.params.id);if(!item)return s.status(404).json({error:"Not found."});let f=path.join(UPLOAD,path.basename(item.url));if(fs.existsSync(f))fs.unlinkSync(f);d.gallery=d.gallery.filter(x=>x.id!==item.id);write(d);s.json({ok:true})});
+app.get("/api/admin/backup",auth,(q,s)=>s.download(FILE,"atif-khan-site-backup.json"));
+app.use((e,q,s,n)=>s.status(400).json({error:e.message||"Request failed."}));
+app.listen(PORT,()=>console.log("ATIF KHAN portfolio on port "+PORT));
